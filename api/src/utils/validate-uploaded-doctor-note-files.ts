@@ -1,6 +1,7 @@
 import { fileTypeFromFile } from 'file-type';
-import { AppError } from '../errors/app.error.js';
 import path from 'node:path';
+import { rename } from 'node:fs/promises';
+import { AppError } from '../errors/app.error.js';
 import {
   allowedDoctorNoteExtensions,
   allowedDoctorNoteMimeTypes,
@@ -21,15 +22,21 @@ export async function validateUploadedDoctorNoteFiles(
       throw new AppError('File type not allowed.', 400, 'INVALID_FILE_TYPE');
     }
 
-    const extension = path.extname(file.filename).toLowerCase();
     const allowedExtensions = allowedDoctorNoteExtensions[allowed.mime];
 
     if (allowedExtensions === undefined) {
       throw new AppError('File type not allowed.', 400, 'INVALID_FILE_TYPE');
     }
 
-    if (!allowedExtensions.includes(extension)) {
-      throw new AppError('File type not allowed.', 400, 'INVALID_FILE_TYPE');
-    }
+    const canonicalExtension = allowedExtensions[0];
+    const normalizedFilename = `${file.filename}${canonicalExtension}`;
+    const normalizedPath = path.join(
+      path.dirname(file.path),
+      normalizedFilename,
+    );
+    // oxlint-disable-next-line no-await-in-loop
+    await rename(file.path, normalizedPath);
+    file.filename = normalizedFilename;
+    file.path = normalizedPath;
   }
 }
