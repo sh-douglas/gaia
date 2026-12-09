@@ -53,6 +53,7 @@ class DoctorNoteController {
     const extension = path.extname(doctorNoteFile.filePath);
     res.attachment(`atestado${extension}`);
     res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
     try {
       await pipeline(stream, res);
     } catch (error) {
