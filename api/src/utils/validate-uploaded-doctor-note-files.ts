@@ -6,6 +6,8 @@ import {
   allowedDoctorNoteExtensions,
   allowedDoctorNoteMimeTypes,
 } from '../config/doctor-note-file-types.js';
+import { validatePdfStructure } from './validate-pdf-structure.js';
+import { validateImageStructure } from './validate-image-structure.js';
 
 export async function validateUploadedDoctorNoteFiles(
   files: Express.Multer.File[],
@@ -26,6 +28,14 @@ export async function validateUploadedDoctorNoteFiles(
 
     if (allowedExtensions === undefined) {
       throw new AppError('File type not allowed.', 400, 'INVALID_FILE_TYPE');
+    }
+
+    if (allowed.mime === 'application/pdf') {
+      // oxlint-disable-next-line no-await-in-loop
+      await validatePdfStructure(file.path);
+    } else {
+      // oxlint-disable-next-line no-await-in-loop
+      await validateImageStructure(file.path);
     }
 
     const canonicalExtension = allowedExtensions[0];
