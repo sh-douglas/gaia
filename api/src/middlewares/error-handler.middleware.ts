@@ -12,7 +12,10 @@ export async function errorHandler(
 ) {
   const files = Array.isArray(req.files) ? req.files : [];
   if (files.length > 0) {
-    await cleanupUploadedFiles(files);
+    const cleanupResult = await cleanupUploadedFiles(files);
+    if (cleanupResult.failed.length > 0) {
+      console.error(cleanupResult);
+    }
   }
 
   if (res.headersSent) {
