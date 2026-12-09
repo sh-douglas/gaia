@@ -53,7 +53,20 @@ class DoctorNoteController {
     const extension = path.extname(doctorNoteFile.filePath);
     res.attachment(`atestado${extension}`);
     res.setHeader('Cache-Control', 'no-store');
-    await pipeline(stream, res);
+    try {
+      await pipeline(stream, res);
+    } catch (error) {
+      if (error instanceof Error && 'code' in error) {
+        if (
+          error.code === 'ERR_STREAM_PREMATURE_CLOSE' &&
+          res.destroyed === true &&
+          res.writableFinished === false
+        ) {
+          return;
+        }
+      }
+      throw error;
+    }
   }
 }
 
