@@ -4,7 +4,7 @@ import {
   doctorNoteParamsSchema,
   downloadDoctorNoteFileParamsSchema,
 } from '../validators/doctor-note.validator.js';
-import { openDoctorNoteFile } from '../utils/open-doctor-notes-files.js';
+import { openDoctorNoteFile } from '../utils/open-doctor-note-file.js';
 import { pipeline } from 'node:stream/promises';
 import path from 'node:path';
 
@@ -53,7 +53,21 @@ class DoctorNoteController {
     const extension = path.extname(doctorNoteFile.filePath);
     res.attachment(`atestado${extension}`);
     res.setHeader('Cache-Control', 'no-store');
-    await pipeline(stream, res);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    try {
+      await pipeline(stream, res);
+    } catch (error) {
+      if (error instanceof Error && 'code' in error) {
+        if (
+          error.code === 'ERR_STREAM_PREMATURE_CLOSE' &&
+          res.destroyed === true &&
+          res.writableFinished === false
+        ) {
+          return;
+        }
+      }
+      throw error;
+    }
   }
 }
 

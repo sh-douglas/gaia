@@ -18,6 +18,11 @@ export async function errorHandler(
     }
   }
 
+  if (res.destroyed === true) {
+    console.error(error);
+    return;
+  }
+
   if (res.headersSent) {
     next(error);
     return;
