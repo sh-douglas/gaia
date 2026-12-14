@@ -4,7 +4,7 @@ import {
   doctorNoteParamsSchema,
   downloadDoctorNoteFileParamsSchema,
 } from '../validators/doctor-note.validator.js';
-import { openDoctorNoteFile } from '../utils/open-doctor-notes-files.js';
+import { openDoctorNoteFile } from '../utils/open-doctor-note-file.js';
 import { pipeline } from 'node:stream/promises';
 import path from 'node:path';
 
